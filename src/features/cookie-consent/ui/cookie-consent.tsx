@@ -5,7 +5,7 @@ import { setCookieConsent, useCookieConsent } from '@/shared/lib/analytics/cooki
 import { isAnalyticsLoaded, loadAnalytics } from '@/shared/lib/analytics/load-analytics';
 import { Button } from '@/shared/ui/button';
 
-/** Asks for cookie consent when analytics are configured, and loads Metrika and GA4 only after "Accept". */
+/** Asks for cookie consent when analytics are configured, and loads Metrika, GA4 and Meta Pixel only after "Accept". */
 export function CookieConsent() {
   const { t } = useTranslation();
   const consent = useCookieConsent();
@@ -18,8 +18,8 @@ export function CookieConsent() {
     }
   }, [consent]);
 
-  const { metrikaId, gaId } = getRuntimeConfig();
-  const isAnalyticsConfigured = Boolean(metrikaId || gaId);
+  const { metrikaId, gaId, metaPixelId } = getRuntimeConfig();
+  const isAnalyticsConfigured = Boolean(metrikaId || gaId || metaPixelId);
   if (consent !== null || !isAnalyticsConfigured) {
     return null;
   }

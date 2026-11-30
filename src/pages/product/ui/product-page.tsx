@@ -1,7 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { catalogProductQueryOptions } from '@/entities/product';
+import { SITE_CURRENCY } from '@/shared/config';
+import { track } from '@/shared/lib/analytics/track';
 import { Badge } from '@/shared/ui/badge';
 import { BreadcrumbTrail } from '@/shared/ui/breadcrumb-trail';
 import { ProductBenefits } from './product-benefits';
@@ -18,6 +21,14 @@ export function ProductPage() {
   const { productId } = route.useParams();
   const { data: product } = useSuspenseQuery(catalogProductQueryOptions(productId));
   const { discountPercent, isHit } = product;
+
+  useEffect(() => {
+    track('view_item', {
+      currency: SITE_CURRENCY,
+      value: Number(product.price),
+      items: [{ item_id: product.id, item_name: product.name, price: Number(product.price), quantity: 1 }],
+    });
+  }, [product.id, product.name, product.price]);
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 md:py-8">
       <BreadcrumbTrail

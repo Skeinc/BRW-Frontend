@@ -5,6 +5,8 @@ export interface RuntimeConfig {
   metrikaId?: string;
   /** GA4 measurement id such as `G-XXXXXXXXXX`; analytics stay off while it is empty. */
   gaId?: string;
+  /** Meta Pixel id (digits); the pixel stays off while it is empty. */
+  metaPixelId?: string;
 }
 
 declare global {
@@ -23,6 +25,7 @@ export function readServerRuntimeConfig(): RuntimeConfig {
     siteUrl: process.env.PUBLIC_SITE_URL ?? DEFAULT_SITE_URL,
     metrikaId: process.env.PUBLIC_METRIKA_ID || undefined,
     gaId: process.env.PUBLIC_GA4_ID || undefined,
+    metaPixelId: process.env.PUBLIC_META_PIXEL_ID || undefined,
   };
 }
 

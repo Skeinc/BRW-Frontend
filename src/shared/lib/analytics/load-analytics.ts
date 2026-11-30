@@ -1,9 +1,11 @@
 const METRIKA_ID_PATTERN = /^\d+$/;
 const GA_ID_PATTERN = /^G-[A-Z0-9]+$/;
+const META_PIXEL_ID_PATTERN = /^\d+$/;
 
 interface AnalyticsIds {
   metrikaId?: string;
   gaId?: string;
+  metaPixelId?: string;
 }
 
 let isLoaded = false;
@@ -25,14 +27,15 @@ export function isAnalyticsLoaded(): boolean {
   return isLoaded;
 }
 
-/** Adds the Metrika and GA4 scripts for the ids that are set. Call only after the visitor accepted cookies. */
-export function loadAnalytics({ metrikaId, gaId }: AnalyticsIds): void {
+/** Adds the Metrika, GA4 and Meta Pixel scripts for the ids that are set. Call only after the visitor accepted cookies. */
+export function loadAnalytics({ metrikaId, gaId, metaPixelId }: AnalyticsIds): void {
   if (isLoaded || typeof document === 'undefined') {
     return;
   }
   const hasMetrika = Boolean(metrikaId && METRIKA_ID_PATTERN.test(metrikaId));
   const hasGa = Boolean(gaId && GA_ID_PATTERN.test(gaId));
-  if (!hasMetrika && !hasGa) {
+  const hasMetaPixel = Boolean(metaPixelId && META_PIXEL_ID_PATTERN.test(metaPixelId));
+  if (!hasMetrika && !hasGa && !hasMetaPixel) {
     return;
   }
   isLoaded = true;
@@ -45,6 +48,12 @@ export function loadAnalytics({ metrikaId, gaId }: AnalyticsIds): void {
     addScript({ src: `https://www.googletagmanager.com/gtag/js?id=${gaId}` });
     addScript({
       text: `window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${gaId}');`,
+    });
+  }
+  if (hasMetaPixel) {
+    // The snippet from Meta Events Manager; the first PageView is sent right after init.
+    addScript({
+      text: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${metaPixelId}');fbq('track','PageView');`,
     });
   }
 }

@@ -28,6 +28,15 @@ export function CheckoutPage() {
   const [isPlaced, setIsPlaced] = useState(false);
   const isEmpty = isHydrated && items.length === 0 && !isPlaced;
 
+  const hasItems = isHydrated && items.length > 0;
+  useEffect(() => {
+    if (hasItems) {
+      track('begin_checkout', { currency: SITE_CURRENCY, value: Number(total), items_count: count });
+    }
+    // Once per visit to the checkout: later cart or price changes are not a new checkout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasItems]);
+
   useEffect(() => {
     if (isEmpty) {
       void navigate({ to: '/cart', replace: true });
