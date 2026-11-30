@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { catalogCategoriesQueryOptions } from '@/entities/category';
 import { catalogRoomsQueryOptions } from '@/entities/room';
+import { META_PIXEL_NOSCRIPT_SRC, META_PIXEL_SCRIPT } from '@/app/meta-pixel';
 import { buildPageLoaderCss, PAGE_LOADER_SCRIPT } from '@/app/page-loader';
 import appCss from '@/app/styles/index.css?url';
 import cyrillicFont from '@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2?url';
@@ -52,6 +53,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     styles: [{ children: buildPageLoaderCss(translate(loaderData?.language ?? 'ru', 'ui.loading')) }],
     scripts: [
       { children: PAGE_LOADER_SCRIPT },
+      { children: META_PIXEL_SCRIPT },
       ...(loaderData
         ? [{ children: `window.BRW_CONFIG=${JSON.stringify(loaderData.config).replace(/</g, '\\u003c')}` }]
         : []),
@@ -72,6 +74,9 @@ function RootComponent() {
     <html lang={language}>
       <head>
         <HeadContent />
+        <noscript>
+          <img height="1" width="1" style={{ display: 'none' }} src={META_PIXEL_NOSCRIPT_SRC} alt="" />
+        </noscript>
       </head>
       <body className="flex min-h-screen flex-col">
         <I18nextProvider i18n={getI18n(language)}>
